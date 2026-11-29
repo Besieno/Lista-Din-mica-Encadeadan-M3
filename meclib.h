@@ -10,7 +10,7 @@ struct Produto{
     int Codigo;
     string Nome = " ";
     float Preco;
-    Produto *proximo;
+    Produto *proximo; // Aponta para o próximo produto
 };
 
 //estrutura da lista
@@ -29,37 +29,41 @@ bool insere_elemento_lista(ListaE &lista, Produto *prod) {
     if(prod == NULL) {
         return false;
     }
-    prod->proximo = lista.inicio;
-    lista.inicio = prod;
+    
+    prod->proximo = lista.inicio; // O novo produto passa a apontar para o antigo primeiro
+    lista.inicio = prod; // Atualiza o início para o novo produto
     
     return true;
 }
 
-bool remove_elemento_lista(ListaE &lista, int codigo) {
+// Procura um produto pelo código e remove ele da lista
+bool remove_elemento_lista(ListaE &lista, int codigo) { 
     Produto *atual = lista.inicio;
     Produto *anterior = NULL;
     
-    while (atual != NULL) {
-        if(atual->Codigo == codigo) {
-            if(anterior == NULL) {
+    while (atual != NULL) { // Percorre a lista procurando o código informado
+        if(atual->Codigo == codigo) { 
+            if(anterior == NULL) { // Caso seja o primeiro elemento, atualiza o início
                 lista.inicio = atual->proximo;
             } else {
-                anterior->proximo = atual->proximo;
+                anterior->proximo = atual->proximo; // Liga o elemento anterior ao próximo, pulando o removido
             }
             
-            delete atual;
+            delete atual; // Libera a memória do produto removido
             return true;
         }
-        anterior = atual;
+        anterior = atual; // Avança os ponteiros para continuar a busca
         atual = atual->proximo;
     }
     
     return false;
 }
 
+// Retorna o endereço do produto que possui o código informado
 Produto* consulta_codigo(ListaE &lista, int codigo) {
     Produto *atual = lista.inicio;
-    while (atual != NULL) {
+    
+    while (atual != NULL) { // Percorre a lista até encontrar o código ou chegar ao final
         if(atual->Codigo == codigo) {
             return atual;
         }
@@ -69,16 +73,15 @@ Produto* consulta_codigo(ListaE &lista, int codigo) {
     return NULL;
 }
 
-int consulta_nome(Produto *atual, string nome) {
-    int achou = 0;
-    while(atual != NULL) {
+// Conta quantos produtos possuem o nome informado
+Produto* consulta_nome(Produto *atual, string nome) { // Procura, a partir do produto informado, o primeiro que possui o nome informado
+    while(atual != NULL) { // Percorre a lista até encontrar o nome ou chegar ao final
         if(atual->Nome == nome) {
-            achou++;
+            return atual; // Retorna o endereço do produto 
         }
-
         atual = atual->proximo;
     }
-
-    return achou;
+    
+    return NULL; // Retorna NULL caso não exista
 }
 #endif

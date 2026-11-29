@@ -4,13 +4,13 @@
 #include "meclib.h"
 using namespace std;
 
-int lerOpcao() { // Lê a opção do menu e repete a leitura enquanto o valor estiver fora do intervalo permitido
+int lerOpcao() { // Lê a opção escolhida no menu
     int opcao;
 	cin >> opcao;
 	return opcao;
 }
 
-void listar_elementos_lista(Produto *atual) {
+void listar_elementos_lista(Produto *atual) { // Exibe os produtos cadastrados utilizando recursividade
     if(atual == NULL) {
         return;
     }
@@ -20,10 +20,10 @@ void listar_elementos_lista(Produto *atual) {
     cout << "Preço: R$ " << atual->Preco << endl;
     cout << "--------------------------" << endl;
 
-    listar_elementos_lista(atual->proximo);
+    listar_elementos_lista(atual->proximo); // Chama a função novamente passando o próximo produto
 }
 
-int chamarMenu(ListaE lista) {
+int chamarMenu(ListaE lista) { // Exibe os produtos cadastrados e apresenta as opções do sistema
     cout << "\033c";
     cout << "===================================================\n";
     cout << "              SISTEMA DE PRODUTOS\n";
@@ -32,7 +32,7 @@ int chamarMenu(ListaE lista) {
     cout << "\tPRODUTOS CADASTRADOS:\n";
     cout << "\n";
     
-    if(lista.inicio == NULL) {
+    if(lista.inicio == NULL) {  // Verifica se existem produtos cadastrados
         cout << "\tAinda está vazio...\n";
     } else {
         listar_elementos_lista(lista.inicio);
@@ -53,85 +53,111 @@ int chamarMenu(ListaE lista) {
 
 	int opcao;
 	cout << "\n\tEscolha uma opção: ";
-	opcao = lerOpcao(); // Reutiliza a função responsável pela validação do menu
+	opcao = lerOpcao(); // Utiliza a função responsável pela leitura da opção
 	return opcao;
 }
 
-void consultar_produto(ListaE lista) {
-    int opcao;
+void consultar_por_codigo(ListaE lista) { // Consulta um produto pelo código e exibe suas informações
+    int codigo;
 
-    cout << "[1] Consultar por código\n";
-    cout << "[2] Consultar por nome\n";
-    cout << "Escolha: ";
-    cin >> opcao;
+    cout << "Código: ";
+    cin >> codigo;
 
-    if(opcao == 1) {
-        int codigo;
-        cout << "Código: ";
-        cin >> codigo;
+    Produto *resultado = consulta_codigo(lista, codigo); // Recebe o endereço do produto encontrado ou NULL caso não exista    
 
-        Produto *resultado = consulta_codigo(lista, codigo);
-
-        if(resultado != NULL) {
-            cout << "Produto: " << resultado->Nome << endl;
-            cout << "Preço: R$ " << resultado->Preco << endl;
-        } else {
-            cout << "0\n";
-        }
-    } else if(opcao == 2) {
-        string nome;
-        cin.ignore();
-    
-        cout << "Nome: ";
-        getline(cin, nome);
-    
-        int quantidade = consulta_nome(lista.inicio, nome);
-    
-        if(quantidade > 0) {
-            Produto *atual = lista.inicio;
-            
-            cout << endl;
-            while(atual != NULL) {
-                if(atual->Nome == nome) {
-                    cout << "Código: " << atual->Codigo << endl;
-                    cout << "Preço: R$ " << atual->Preco << endl;
-                    cout << "-------------------\n";
-                }
-    
-                atual = atual->proximo;
-            }
-        } else {
-            cout << "0\n";
-        }
+    if(resultado != NULL) {
+        cout << "\033c";
+        cout << endl;
+        cout << "\n\tProduto encontrado!\n";
+        cout << "\n\tProduto: " << resultado->Nome;
+        cout << "\n\tPreço: R$ " << resultado->Preco << endl;
+    } else {
+        cout << "\n\t0\n";
     }
 }
 
-int validaId(ListaE lista) {
+void consultar_por_nome(ListaE lista) { // Consulta os produtos pelo nome informado
+    string nome;
+    
+    cin.ignore();
+    
+    cout << "Nome: ";
+    getline(cin, nome);
+
+    Produto *atual = consulta_nome(lista.inicio, nome); // Primeiro produto com o nome informado
+
+    if(atual == NULL) {
+        cout << "\n\t0\n";
+        return;
+    }
+
+    cout << "\033c";
+    cout << endl;
+
+    while(atual != NULL) { // Exibe o produto e continua a busca a partir do próximo da lista
+        cout << "\n\tProduto encontrado!\n";
+        cout << "\n\tCódigo: " << atual->Codigo;
+        cout << "\n\tPreço: R$ " << atual->Preco << endl;
+        cout << "-------------------\n";
+
+        atual = consulta_nome(atual->proximo, nome);
+    }
+}
+
+int escolhaOpc() { // Apresenta as opções de consulta e valida a escolha
+    int opcao;
+    
+        cout << "[1] Consultar por código\n";
+        cout << "[2] Consultar por nome\n";
+        cout << "Escolha: ";
+    do {
+        cin >> opcao;
+        
+        if (opcao != 1 and opcao != 2) {
+            cout << "\tOpção inválida. Digite novamente: ";
+        }
+    } while (opcao != 1 and opcao != 2);
+    return opcao;
+}
+
+void consultar_produto(ListaE lista, int opcao) { // Direciona a consulta conforme a opção escolhida
+    if(opcao == 1) {
+        consultar_por_codigo(lista);
+    } else if(opcao == 2) {
+        consultar_por_nome(lista);
+    } else {
+        cout << "Opção inválida!\n";
+    }
+}
+
+int validaId(ListaE lista) { // Verifica se o código já existe e se é válido
     int codigo;
+    Produto *existe;
 
     do {
         cin >> codigo;
+        existe = consulta_codigo(lista, codigo);
 
-        if(consulta_codigo(lista, codigo) != NULL) {
-            cout << "Código já cadastrado! Digite outro...\n";
+        if(existe != NULL) { // Impede o cadastro de códigos duplicados
+            cout << "\n\tCódigo já cadastrado! Digite outro: ";
         }
         else if(codigo < 0) {
-            cout << "Código inválido! Digite outro...\n";
+            cout << "\n\tCódigo inválido! Digite outro: ";
         }
 
-    } while(consulta_codigo(lista, codigo) != NULL or codigo < 0);
+    } while(existe != NULL or codigo < 0);
 
     return codigo;
 }
 
-float validaPreco() {
+float validaPreco() { // Valida o preço antes de retornar o valor informado
     float preco;
 
     do {
         cin >> preco;
 
         if(preco <= 0) {
-            cout << "Preço inválido! Digite outro...\n";
+            cout << "\n\tPreço inválido! Digite outro: ";
         }
 
     } while(preco <= 0);
@@ -139,14 +165,14 @@ float validaPreco() {
     return preco;
 }
 
-string validaNome() {
+string validaNome() { // Recebe o nome e verifica se não está vazio
     string nome;
 
     do {
         getline(cin, nome);
 
         if(nome == "\0" or nome == " ") {
-            cout << "nome inválido! Digite outro...\n";
+            cout << "\n\tNome inválido! Digite outro: ";
         }
 
     } while(nome == "\0" or nome == " ");
@@ -155,57 +181,54 @@ string validaNome() {
 }
 
 
-void inserir_produto(ListaE &lista) {
+Produto* cadastrar_produto(ListaE &lista) { // Aloca memória e preenche os dados de um novo produto
     Produto *novo = new Produto;
-
-    cout << "Código: ";
+    cout << "\n\tEscreva um código para o produto.";
+    cout << "\n\tCódigo: ";
     novo->Codigo = validaId(lista);
     
     cin.ignore();
     
-    cout << "Nome: ";
+    cout << "\tNome: ";
     novo->Nome = validaNome();
 
-    cout << "Preço: ";
+    cout << "\tPreço: ";
     novo->Preco = validaPreco();
 
-    insere_elemento_lista(lista, novo);
-
-    cout << "Produto cadastrado com sucesso!\n";
+    return novo;
 }
 
-void excluir_produto(ListaE &lista) {
+void excluir_produto(ListaE &lista) { // Solicita o código e remove o produto correspondente
     int codigo;
-    
-    cout << "Informe o código do produto: ";
+    cout << "\n\tInforme o código do produto: ";
     cin >> codigo;
 
     if(remove_elemento_lista(lista, codigo)) {
-        cout << "Produto removido com sucesso!\n";
+        cout << "\n\tProduto removido com sucesso!\n";
     } else {
-        cout << "Produto não encontrado!\n";
+        cout << "\n\tProduto não encontrado!\n";
     }
 }
 
-void salvar_lista(ListaE lista, ofstream &file) {
+void salvar_lista(ListaE lista, ofstream &file) { // Percorre a lista e grava os dados dos produtos no arquivo
     Produto *atual = lista.inicio;
 
     while(atual != NULL) {
-        file << atual->Codigo << ";" << atual->Nome << ";" << atual->Preco << endl;
+        file << atual->Codigo << ";" << atual->Nome << ";" << atual->Preco << endl;  // Salva os campos separados por ponto e vírgula 
 
         atual = atual->proximo;
     }
 }
 
-void carregar_lista(ListaE &lista) {
+void carregar_lista(ListaE &lista) { // Lê os produtos salvos no arquivo e reconstrói a lista
     ifstream file("produtos.txt");
-    if(!file.is_open()) {
-        cout << "Erro ao abrir o arquivo... Tentando novamente.";
+    if(!file.is_open()) {  // Verifica se o arquivo foi aberto corretamente
+        cout << "\tErro ao abrir o arquivo... Tentando novamente.";
         
-        file.open("produto.txt");
+        file.open("produtos.txt");
         
         if(!file.is_open()) {
-            cout << "\nNão foi possível abrir o arquivo.";
+            cout << "\n\tNão foi possível abrir o arquivo.";
         }
         return;
     }
@@ -213,36 +236,43 @@ void carregar_lista(ListaE &lista) {
     string codigo, nome, preco;
     Produto *ultimo = NULL;
 
-    while(getline(file, codigo, ';')) {
+    while(getline(file, codigo, ';')) { // Lê cada campo até chegar ao final do arquivo
         if(!getline(file, nome, ';') or !getline(file, preco)) {
             break;
         }
 
-        Produto *novo = new Produto;
+        Produto *novo = new Produto; // Cria um novo produto e recupera seus dados
 
         novo->Codigo = stoi(codigo);
         novo->Nome = nome;
         novo->Preco = stof(preco);
         novo->proximo = NULL;
 
-        if(lista.inicio == NULL) {
+        if(lista.inicio == NULL) { // Insere o primeiro produto ou liga ao último da lista
             lista.inicio = novo;
         } else {
             ultimo->proximo = novo;
         }
-        ultimo = novo;
+        ultimo = novo; // Atualiza o ponteiro para o último produto inserido
     }
     file.close();
 }
 
-
+void liberar_lista(ListaE &lista) {
+    while(lista.inicio != NULL) {
+        Produto *prox = lista.inicio->proximo; // guarda o próximo ANTES de apagar
+        delete lista.inicio;
+        lista.inicio = prox;
+    }
+}
 
 int main() {
     ListaE lista;
-    int opcao;
+    int opcao, opc;
+    Produto *dado;
 
-    inicializa_lista(lista);
-    carregar_lista(lista);
+    inicializa_lista(lista); // Inicializa a lista 
+    carregar_lista(lista); // recupera os produtos salvos anteriormente
 
     do {
 
@@ -251,39 +281,50 @@ int main() {
         switch(opcao) {
 
             case 1:
-                inserir_produto(lista);
+                dado = cadastrar_produto(lista); // Cadastra o produto 
+                
+                insere_elemento_lista(lista, dado); // insere no início da lista
+
+                cout << "\tProduto cadastrado com sucesso!\n";
                 break;
 
             case 2:
                 excluir_produto(lista);
                 break;
 
-            case 3:
-                consultar_produto(lista);
+            case 3 : {
+                opc = escolhaOpc();
+                
+                consultar_produto(lista, opc);
                 break;
-
+            }
             case 4:
-                cout << "Encerrando programa...\n";
+                cout << "\tEncerrando programa...\n";
                 break;
 
             default:
-                cout << "Opção inválida!\n";
+                cout << "\tOpção inválida!\n";
         }
 
         if(opcao != 4) {
             cout << "\nPressione ENTER para continuar...";
-            cin.ignore();
-            cin.ignore();
+        
+            if(!(opcao == 3 and opc == 2)) { // Na consulta por nome o getline já consumiu o ENTER
+                cin.ignore(); // Descarta o ENTER que sobrou da leitura com cin
+            }
+            cin.ignore(); // Aguarda o ENTER do usuário
         }
 
     } while(opcao != 4);
-
-    ofstream file("produtos.txt");
+ 
+    ofstream file("produtos.txt"); // Abre o arquivo para salvar a lista antes de encerrar
 
     if(file.is_open()) {
         salvar_lista(lista, file);
         file.close();
     }
+    
+    liberar_lista(lista);
 
     return 0;
 }
