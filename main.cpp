@@ -1,8 +1,17 @@
 #include <iostream>
 #include <fstream>
 #include <string>
-#include "meclib.h"
 using namespace std;
+
+struct Produto {
+    int Codigo;
+    string Nome = " ";
+    float Preco;
+    Produto *proximo;
+};
+
+#include "meclib.h"
+
 
 int lerOpcao() { // Lê a opção escolhida no menu
     int opcao;
@@ -222,16 +231,9 @@ void salvar_lista(ListaE lista, ofstream &file) { // Percorre a lista e grava os
 
 void carregar_lista(ListaE &lista) { // Lê os produtos salvos no arquivo e reconstrói a lista
     ifstream file("produtos.txt");
-    if(!file.is_open()) {  // Verifica se o arquivo foi aberto corretamente
-        cout << "\tErro ao abrir o arquivo... Tentando novamente.";
-        
-        file.open("produtos.txt");
-        
-        if(!file.is_open()) {
-            cout << "\n\tNão foi possível abrir o arquivo.";
-        }
-        return;
-    }
+    if(!file.is_open()) {
+        return; // primeira execução: o arquivo ainda não existe
+    } 
 
     string codigo, nome, preco;
     Produto *ultimo = NULL;

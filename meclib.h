@@ -5,14 +5,6 @@
 #include <string>
 using namespace std;
 
-//estrutura do produto
-struct Produto{
-    int Codigo;
-    string Nome = " ";
-    float Preco;
-    Produto *proximo; // Aponta para o próximo produto
-};
-
 //estrutura da lista
 struct ListaE{
     Produto *inicio;
@@ -59,7 +51,7 @@ bool remove_elemento_lista(ListaE &lista, int codigo) {
     return false;
 }
 
-// Retorna o endereço do produto que possui o código informado
+// Retorna o primeiro produto com o nome informado, a partir do produto recebido
 Produto* consulta_codigo(ListaE &lista, int codigo) {
     Produto *atual = lista.inicio;
     
